@@ -1,7 +1,7 @@
 # Issue #44810: bolero get should not produce unnecessarily repetitive
 # "invalid version" error messages.
 
-bolero mod init m
+bolero mod init -modfile=go.mod m
 
 # A version string containing a slash should produce a concise error
 # without repeating the version information multiple times.

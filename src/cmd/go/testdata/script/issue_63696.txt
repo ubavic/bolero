@@ -1,4 +1,4 @@
-bolero mod init m
+bolero mod init -modfile=go.mod m
 bolero get rsc.io/quote@latest
 bolero doc rsc.io/quote
 cmp stdout want-latest.txt

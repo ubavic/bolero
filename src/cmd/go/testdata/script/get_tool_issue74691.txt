@@ -1,6 +1,6 @@
 # Regression test for https://go.dev/issue/74691.
 
-bolero mod init gonzo
+bolero mod init -modfile=go.mod gonzo
 bolero get k8s.io/klog/v2@v2.130.1
 bolero mod tidy
 bolero build ./...
