@@ -749,6 +749,9 @@ func (check *Checker) selector(x *operand, e *syntax.SelectorExpr, wantType bool
 				}
 			}
 			check.recordUse(e.Sel, exp)
+			if !check.checkBoleroUse(e.Sel, exp) {
+				goto Error
+			}
 
 			// Simplified version of the code for *syntax.Names:
 			// - imported objects are always fully initialized
@@ -855,6 +858,10 @@ func (check *Checker) selector(x *operand, e *syntax.SelectorExpr, wantType bool
 		goto Error
 	}
 	// obj != nil
+
+	if !check.checkBoleroUse(e.Sel, obj) {
+		goto Error
+	}
 
 	switch obj := obj.(type) {
 	case *Var:
