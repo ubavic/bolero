@@ -152,6 +152,7 @@ func (check *Checker) enumType(e *syntax.EnumType, def *TypeName) Type {
 		check.recordDef(idents[i], c)
 	}
 	def.pkg.boleroInfo().enums[def] = newEnumInfo(consts)
+	check.enumProperties(def, e)
 
 	return Typ[Int]
 }
@@ -174,7 +175,7 @@ func (check *Checker) enumAccess(x *operand, e *syntax.EnumAccessExpr) {
 
 	info := enumInfoOf(tx.typ())
 	if info == nil {
-		check.errorf(e.X, NotAnExpr, "%s is not an enum type", tx.typ())
+		check.fieldDesc(x, e, tx.typ())
 		return
 	}
 	c := info.values[e.Sel.Value]

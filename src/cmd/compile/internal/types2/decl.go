@@ -440,6 +440,7 @@ func (check *Checker) typeDecl(obj *TypeName, tdecl *syntax.TypeDecl) {
 
 	// alias declaration
 	if tdecl.Alias {
+		check.aliasProperties(tdecl)
 		// Report highest version requirement first so that fixing a version issue
 		// avoids possibly two -lang changes (first to Go 1.9 and then to Go 1.23).
 		if !versionErr && tparam0 != nil && !check.verifyVersionf(tparam0, go1_23, "generic type alias") {
@@ -493,6 +494,13 @@ func (check *Checker) typeDecl(obj *TypeName, tdecl *syntax.TypeDecl) {
 		check.collectTypeParams(&named.tparams, tdecl.TParamList)
 	}
 
+	if syntaxHasProps(tdecl) {
+		b := check.pkg.boleroInfo()
+		prevObj, prevDecl := b.curObj, b.curDecl
+		b.curObj, b.curDecl = obj, tdecl
+		defer func() { b.curObj, b.curDecl = prevObj, prevDecl }()
+	}
+
 	rhs = check.declaredType(tdecl.Type, obj)
 	assert(rhs != nil)
 	named.fromRHS = rhs
@@ -503,6 +511,7 @@ func (check *Checker) typeDecl(obj *TypeName, tdecl *syntax.TypeDecl) {
 		check.error(tdecl.Type, MisplacedTypeParam, "cannot use a type parameter as RHS in type declaration")
 		named.fromRHS = Typ[Invalid]
 	}
+	check.typeProperties(obj, tdecl)
 }
 
 func (check *Checker) collectTypeParams(dst **TypeParamList, list []*syntax.Field) {
