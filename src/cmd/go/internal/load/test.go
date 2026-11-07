@@ -310,7 +310,7 @@ func TestPackagesAndErrors(ld *modload.Loader, ctx context.Context, done func(),
 		PackagePublic: PackagePublic{
 			Name:       "main",
 			Dir:        p.Dir,
-			GoFiles:    []string{"_testmain.go"},
+			GoFiles:    []string{testmainFile(p)},
 			ImportPath: p.ImportPath + ".test",
 			Root:       p.Root,
 			Imports:    str.StringList(TestMainDeps),
