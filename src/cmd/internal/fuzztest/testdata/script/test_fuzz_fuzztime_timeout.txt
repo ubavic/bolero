@@ -4,17 +4,17 @@
 
 [!fuzz] skip
 [short] skip
-env GOCACHE=$WORK/cache
+env BOLERO_CACHE=$WORK/cache
 
-go test -c -o $devnull
+bolero test -c -o $devnull
 
 env GOMAXPROCS=2
 
-go test -fuzz=FuzzNoop -fuzztime=1000ms
-go test -fuzz=FuzzNoop -fuzztime=100ms
-go test -fuzz=FuzzNoop -fuzztime=100ms
-go test -fuzz=FuzzNoop -fuzztime=100ms
-go test -fuzz=FuzzNoop -fuzztime=100ms
+bolero test -fuzz=FuzzNoop -fuzztime=1000ms
+bolero test -fuzz=FuzzNoop -fuzztime=100ms
+bolero test -fuzz=FuzzNoop -fuzztime=100ms
+bolero test -fuzz=FuzzNoop -fuzztime=100ms
+bolero test -fuzz=FuzzNoop -fuzztime=100ms
 
 -- go.mod --
 module fuzz

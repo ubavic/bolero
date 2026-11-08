@@ -1,2 +1,2 @@
-! go doc -all -short
+! bolero doc -all -short
 stderr 'doc: cannot combine -all and -short'

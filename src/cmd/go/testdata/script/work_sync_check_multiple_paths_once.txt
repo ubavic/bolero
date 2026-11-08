@@ -6,7 +6,7 @@
 # two different module paths" error. With three workspace modules the check
 # is called three times; the error should appear in stderr exactly once.
 
-go work sync
+bolero work sync
 stderr -count=1 'used for two different module paths'
 
 -- go.work --

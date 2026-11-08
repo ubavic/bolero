@@ -1,4 +1,4 @@
-! go test -v=test2json
+! bolero test -v=test2json
 
 stdout '=== RUN   Test'
 

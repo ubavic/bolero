@@ -2,7 +2,7 @@
 // Use of this source code is governed by a BSD-style
 // license that can be found in the LICENSE file.
 
-// go mod edit
+// bolero mod edit
 
 package modcmd
 
@@ -26,7 +26,7 @@ import (
 )
 
 var cmdEdit = &base.Command{
-	UsageLine: "go mod edit [editing flags] [-fmt|-print|-json] [go.mod]",
+	UsageLine: "bolero mod edit [editing flags] [-fmt|-print|-json] [go.mod]",
 	Short:     "edit go.mod from tools or scripts",
 	Long: `
 Edit provides a command-line interface for editing go.mod,
@@ -40,7 +40,7 @@ The editing flags specify a sequence of editing operations.
 The -fmt flag reformats the go.mod file without making other changes.
 This reformatting is also implied by any other modifications that use or
 rewrite the go.mod file. The only time this flag is needed is if no other
-flags are specified, as in 'go mod edit -fmt'.
+flags are specified, as in 'bolero mod edit -fmt'.
 
 The -module flag changes the module's path (the go.mod file's module line).
 
@@ -54,7 +54,7 @@ The -require=path@version and -droprequire=path flags
 add and drop a requirement on the given module path and version.
 Note that -require overrides any existing requirements on path.
 These flags are mainly for tools that understand the module graph.
-Users should prefer 'go get path@version' or 'go get path@none',
+Users should prefer 'bolero get path@version' or 'bolero get path@none',
 which make other go.mod adjustments as needed to satisfy
 constraints imposed by other modules.
 
@@ -62,13 +62,13 @@ The -go=version flag sets the expected Go language version.
 This flag is mainly for tools that understand Go version dependencies.
 It takes a version like "1.26" or "1.26.2".
 Using the version "none" removes the go directive.
-Users should prefer 'go get go@version'.
+Users should prefer 'bolero get go@version'.
 
-The -toolchain=name flag sets the Go toolchain to use.
+The -toolchain=name flag sets the Bolero toolchain to use.
 This flag is mainly for tools that understand Go version dependencies.
 It takes a toolchain name like "go1.26" or "go1.26.2".
 Using the name "none" removes the toolchain directive.
-Users should prefer 'go get toolchain@version'.
+Users should prefer 'bolero get toolchain@version'.
 
 The -exclude=path@version and -dropexclude=path@version flags
 add and drop an exclusion for the given module path and version.
@@ -110,7 +110,7 @@ writing it back to go.mod. The JSON output corresponds to these Go types:
 
 	type GoMod struct {
 		Module    ModPath
-		Go        string
+		Bolero        string
 		Toolchain string
 		Godebug   []Godebug
 		Require   []Require
@@ -166,11 +166,11 @@ the "Low" and "High" fields set to the same value.
 
 Note that this only describes the go.mod file itself, not other modules
 referred to indirectly. For the full set of modules available to a build,
-use 'go list -m -json all'.
+use 'bolero list -m -json all'.
 
 Edit also provides the -C, -n, and -x build flags.
 
-See https://go.dev/ref/mod#go-mod-edit for more about 'go mod edit'.
+See https://go.dev/ref/mod#go-mod-edit for more about 'bolero mod edit'.
 	`,
 }
 
@@ -223,15 +223,15 @@ func runEdit(ctx context.Context, cmd *base.Command, args []string) {
 		len(edits) > 0
 
 	if !anyFlags {
-		base.Fatalf("go: no flags specified (see 'go help mod edit').")
+		base.Fatalf("bolero: no flags specified (see 'bolero help mod edit').")
 	}
 
 	if *editJSON && *editPrint {
-		base.Fatalf("go: cannot use both -json and -print")
+		base.Fatalf("bolero: cannot use both -json and -print")
 	}
 
 	if len(args) > 1 {
-		base.Fatalf("go: too many arguments")
+		base.Fatalf("bolero: too many arguments")
 	}
 	var gomod string
 	if len(args) == 1 {
@@ -246,18 +246,18 @@ func runEdit(ctx context.Context, cmd *base.Command, args []string) {
 			err = modload.CheckReservedModulePath(*editModule)
 		}
 		if err != nil {
-			base.Fatalf("go: invalid -module: %v", err)
+			base.Fatalf("bolero: invalid -module: %v", err)
 		}
 	}
 
 	if *editGo != "" && *editGo != "none" {
 		if !modfile.GoVersionRE.MatchString(*editGo) {
-			base.Fatalf(`go mod: invalid -go option; expecting something like "-go %s"`, gover.Local())
+			base.Fatalf(`bolero mod: invalid -go option; expecting something like "-go %s"`, gover.Local())
 		}
 	}
 	if *editToolchain != "" && *editToolchain != "none" {
 		if !modfile.ToolchainRE.MatchString(*editToolchain) {
-			base.Fatalf(`go mod: invalid -toolchain option; expecting something like "-toolchain go%s"`, gover.Local())
+			base.Fatalf(`bolero mod: invalid -toolchain option; expecting something like "-toolchain go%s"`, gover.Local())
 		}
 	}
 
@@ -268,7 +268,7 @@ func runEdit(ctx context.Context, cmd *base.Command, args []string) {
 
 	modFile, err := modfile.Parse(gomod, data, nil)
 	if err != nil {
-		base.Fatalf("go: errors parsing %s:\n%s", base.ShortPath(gomod), err)
+		base.Fatalf("bolero: errors parsing %s:\n%s", base.ShortPath(gomod), err)
 	}
 
 	if *editModule != "" {
@@ -279,14 +279,14 @@ func runEdit(ctx context.Context, cmd *base.Command, args []string) {
 		modFile.DropGoStmt()
 	} else if *editGo != "" {
 		if err := modFile.AddGoStmt(*editGo); err != nil {
-			base.Fatalf("go: internal error: %v", err)
+			base.Fatalf("bolero: internal error: %v", err)
 		}
 	}
 	if *editToolchain == "none" {
 		modFile.DropToolchainStmt()
 	} else if *editToolchain != "" {
 		if err := modFile.AddToolchainStmt(*editToolchain); err != nil {
-			base.Fatalf("go: internal error: %v", err)
+			base.Fatalf("bolero: internal error: %v", err)
 		}
 	}
 
@@ -334,18 +334,18 @@ func runEdit(ctx context.Context, cmd *base.Command, args []string) {
 func parsePathVersion(flag, arg string) (path, version string) {
 	before, after, found, err := modload.ParsePathVersion(arg)
 	if err != nil {
-		base.Fatalf("go: -%s=%s: %v", flag, arg, err)
+		base.Fatalf("bolero: -%s=%s: %v", flag, arg, err)
 	}
 	if !found {
-		base.Fatalf("go: -%s=%s: need path@version", flag, arg)
+		base.Fatalf("bolero: -%s=%s: need path@version", flag, arg)
 	}
 	path, version = strings.TrimSpace(before), strings.TrimSpace(after)
 	if err := module.CheckImportPath(path); err != nil {
-		base.Fatalf("go: -%s=%s: invalid path: %v", flag, arg, err)
+		base.Fatalf("bolero: -%s=%s: invalid path: %v", flag, arg, err)
 	}
 
 	if !allowedVersionArg(version) {
-		base.Fatalf("go: -%s=%s: invalid version %q", flag, arg, version)
+		base.Fatalf("bolero: -%s=%s: invalid version %q", flag, arg, version)
 	}
 
 	return path, version
@@ -354,11 +354,11 @@ func parsePathVersion(flag, arg string) (path, version string) {
 // parsePath parses -flag=arg expecting arg to be path (not path@version).
 func parsePath(flag, arg string) (path string) {
 	if strings.Contains(arg, "@") {
-		base.Fatalf("go: -%s=%s: need just path, not path@version", flag, arg)
+		base.Fatalf("bolero: -%s=%s: need just path, not path@version", flag, arg)
 	}
 	path = arg
 	if err := module.CheckImportPath(path); err != nil {
-		base.Fatalf("go: -%s=%s: invalid path: %v", flag, arg, err)
+		base.Fatalf("bolero: -%s=%s: invalid path: %v", flag, arg, err)
 	}
 	return path
 }
@@ -417,7 +417,7 @@ func parseVersionInterval(arg string) (modfile.VersionInterval, error) {
 // allowedVersionArg returns whether a token may be used as a version in go.mod.
 // We don't call modfile.CheckPathVersion, because that insists on versions
 // being in semver form, but here we want to allow versions like "master" or
-// "1234abcdef", which the go command will resolve the next time it runs (or
+// "1234abcdef", which the bolero command will resolve the next time it runs (or
 // during -fix).  Even so, we need to make sure the version is a valid token.
 func allowedVersionArg(arg string) bool {
 	return !modfile.MustQuote(arg)
@@ -427,11 +427,11 @@ func allowedVersionArg(arg string) bool {
 func flagGodebug(arg string) {
 	key, value, ok := strings.Cut(arg, "=")
 	if !ok || strings.ContainsAny(arg, "\"`',") {
-		base.Fatalf("go: -godebug=%s: need key=value", arg)
+		base.Fatalf("bolero: -godebug=%s: need key=value", arg)
 	}
 	edits = append(edits, func(f *modfile.File) {
 		if err := f.AddGodebug(key, value); err != nil {
-			base.Fatalf("go: -godebug=%s: %v", arg, err)
+			base.Fatalf("bolero: -godebug=%s: %v", arg, err)
 		}
 	})
 }
@@ -440,7 +440,7 @@ func flagGodebug(arg string) {
 func flagDropGodebug(arg string) {
 	edits = append(edits, func(f *modfile.File) {
 		if err := f.DropGodebug(arg); err != nil {
-			base.Fatalf("go: -dropgodebug=%s: %v", arg, err)
+			base.Fatalf("bolero: -dropgodebug=%s: %v", arg, err)
 		}
 	})
 }
@@ -450,7 +450,7 @@ func flagRequire(arg string) {
 	path, version := parsePathVersion("require", arg)
 	edits = append(edits, func(f *modfile.File) {
 		if err := f.AddRequire(path, version); err != nil {
-			base.Fatalf("go: -require=%s: %v", arg, err)
+			base.Fatalf("bolero: -require=%s: %v", arg, err)
 		}
 	})
 }
@@ -460,7 +460,7 @@ func flagDropRequire(arg string) {
 	path := parsePath("droprequire", arg)
 	edits = append(edits, func(f *modfile.File) {
 		if err := f.DropRequire(path); err != nil {
-			base.Fatalf("go: -droprequire=%s: %v", arg, err)
+			base.Fatalf("bolero: -droprequire=%s: %v", arg, err)
 		}
 	})
 }
@@ -470,7 +470,7 @@ func flagExclude(arg string) {
 	path, version := parsePathVersion("exclude", arg)
 	edits = append(edits, func(f *modfile.File) {
 		if err := f.AddExclude(path, version); err != nil {
-			base.Fatalf("go: -exclude=%s: %v", arg, err)
+			base.Fatalf("bolero: -exclude=%s: %v", arg, err)
 		}
 	})
 }
@@ -480,7 +480,7 @@ func flagDropExclude(arg string) {
 	path, version := parsePathVersion("dropexclude", arg)
 	edits = append(edits, func(f *modfile.File) {
 		if err := f.DropExclude(path, version); err != nil {
-			base.Fatalf("go: -dropexclude=%s: %v", arg, err)
+			base.Fatalf("bolero: -dropexclude=%s: %v", arg, err)
 		}
 	})
 }
@@ -489,27 +489,27 @@ func flagDropExclude(arg string) {
 func flagReplace(arg string) {
 	before, after, found := strings.Cut(arg, "=")
 	if !found {
-		base.Fatalf("go: -replace=%s: need old[@v]=new[@w] (missing =)", arg)
+		base.Fatalf("bolero: -replace=%s: need old[@v]=new[@w] (missing =)", arg)
 	}
 	old, new := strings.TrimSpace(before), strings.TrimSpace(after)
 	if strings.HasPrefix(new, ">") {
-		base.Fatalf("go: -replace=%s: separator between old and new is =, not =>", arg)
+		base.Fatalf("bolero: -replace=%s: separator between old and new is =, not =>", arg)
 	}
 	oldPath, oldVersion, err := parsePathVersionOptional("old", old, false)
 	if err != nil {
-		base.Fatalf("go: -replace=%s: %v", arg, err)
+		base.Fatalf("bolero: -replace=%s: %v", arg, err)
 	}
 	newPath, newVersion, err := parsePathVersionOptional("new", new, true)
 	if err != nil {
-		base.Fatalf("go: -replace=%s: %v", arg, err)
+		base.Fatalf("bolero: -replace=%s: %v", arg, err)
 	}
 	if newPath == new && !modfile.IsDirectoryPath(new) {
-		base.Fatalf("go: -replace=%s: unversioned new path must be local directory", arg)
+		base.Fatalf("bolero: -replace=%s: unversioned new path must be local directory", arg)
 	}
 
 	edits = append(edits, func(f *modfile.File) {
 		if err := f.AddReplace(oldPath, oldVersion, newPath, newVersion); err != nil {
-			base.Fatalf("go: -replace=%s: %v", arg, err)
+			base.Fatalf("bolero: -replace=%s: %v", arg, err)
 		}
 	})
 }
@@ -518,11 +518,11 @@ func flagReplace(arg string) {
 func flagDropReplace(arg string) {
 	path, version, err := parsePathVersionOptional("old", arg, true)
 	if err != nil {
-		base.Fatalf("go: -dropreplace=%s: %v", arg, err)
+		base.Fatalf("bolero: -dropreplace=%s: %v", arg, err)
 	}
 	edits = append(edits, func(f *modfile.File) {
 		if err := f.DropReplace(path, version); err != nil {
-			base.Fatalf("go: -dropreplace=%s: %v", arg, err)
+			base.Fatalf("bolero: -dropreplace=%s: %v", arg, err)
 		}
 	})
 }
@@ -531,11 +531,11 @@ func flagDropReplace(arg string) {
 func flagRetract(arg string) {
 	vi, err := parseVersionInterval(arg)
 	if err != nil {
-		base.Fatalf("go: -retract=%s: %v", arg, err)
+		base.Fatalf("bolero: -retract=%s: %v", arg, err)
 	}
 	edits = append(edits, func(f *modfile.File) {
 		if err := f.AddRetract(vi, ""); err != nil {
-			base.Fatalf("go: -retract=%s: %v", arg, err)
+			base.Fatalf("bolero: -retract=%s: %v", arg, err)
 		}
 	})
 }
@@ -544,11 +544,11 @@ func flagRetract(arg string) {
 func flagDropRetract(arg string) {
 	vi, err := parseVersionInterval(arg)
 	if err != nil {
-		base.Fatalf("go: -dropretract=%s: %v", arg, err)
+		base.Fatalf("bolero: -dropretract=%s: %v", arg, err)
 	}
 	edits = append(edits, func(f *modfile.File) {
 		if err := f.DropRetract(vi); err != nil {
-			base.Fatalf("go: -dropretract=%s: %v", arg, err)
+			base.Fatalf("bolero: -dropretract=%s: %v", arg, err)
 		}
 	})
 }
@@ -558,7 +558,7 @@ func flagTool(arg string) {
 	path := parsePath("tool", arg)
 	edits = append(edits, func(f *modfile.File) {
 		if err := f.AddTool(path); err != nil {
-			base.Fatalf("go: -tool=%s: %v", arg, err)
+			base.Fatalf("bolero: -tool=%s: %v", arg, err)
 		}
 	})
 }
@@ -568,7 +568,7 @@ func flagDropTool(arg string) {
 	path := parsePath("droptool", arg)
 	edits = append(edits, func(f *modfile.File) {
 		if err := f.DropTool(path); err != nil {
-			base.Fatalf("go: -droptool=%s: %v", arg, err)
+			base.Fatalf("bolero: -droptool=%s: %v", arg, err)
 		}
 	})
 }
@@ -577,7 +577,7 @@ func flagDropTool(arg string) {
 func flagIgnore(arg string) {
 	edits = append(edits, func(f *modfile.File) {
 		if err := f.AddIgnore(arg); err != nil {
-			base.Fatalf("go: -ignore=%s: %v", arg, err)
+			base.Fatalf("bolero: -ignore=%s: %v", arg, err)
 		}
 	})
 }
@@ -586,7 +586,7 @@ func flagIgnore(arg string) {
 func flagDropIgnore(arg string) {
 	edits = append(edits, func(f *modfile.File) {
 		if err := f.DropIgnore(arg); err != nil {
-			base.Fatalf("go: -dropignore=%s: %v", arg, err)
+			base.Fatalf("bolero: -dropignore=%s: %v", arg, err)
 		}
 	})
 }
@@ -678,7 +678,7 @@ func editPrintJSON(modFile *modfile.File) {
 	}
 	data, err := json.MarshalIndent(&f, "", "\t")
 	if err != nil {
-		base.Fatalf("go: internal error: %v", err)
+		base.Fatalf("bolero: internal error: %v", err)
 	}
 	data = append(data, '\n')
 	os.Stdout.Write(data)

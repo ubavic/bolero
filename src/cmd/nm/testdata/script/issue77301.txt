@@ -1,7 +1,7 @@
 # Tests the correct symbol placement for initialized vs uninitialized
 # globals in the respective sections: https://go.dev/issues/77301
-go build -o main
-exec go tool nm main
+bolero build -o main
+exec bolero tool nm main
 stdout 'B main.globalUninitialized'
 stdout 'D main.globalInitialized'
 

@@ -1,4 +1,4 @@
-go work sync
+bolero work sync
 
 cmp a/go.mod a/go.mod.want
 cmp b/go.mod b/go.mod.want

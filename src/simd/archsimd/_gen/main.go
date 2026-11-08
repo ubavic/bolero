@@ -187,7 +187,7 @@ func resolveGOROOT() (goRoot string, err error) {
 }
 
 func goRun(args ...string) {
-	exe := "go" // Use go on the path, not GOROOT.  GOROOT could be broken
+	exe := "bolero" // Use bolero on the path, not GOROOT.  GOROOT could be broken
 	cmd := exec.Command(exe, append([]string{"run"}, args...)...)
 	run(cmd)
 }

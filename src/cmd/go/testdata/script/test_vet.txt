@@ -1,34 +1,34 @@
 [short] skip
 
 # Test file
-! go test p1_test.go
+! bolero test p1_test.go
 stderr 'Logf format %d'
-go test -vet=off
+bolero test -vet=off
 stdout '^ok'
 
 # Non-test file
-! go test p1.go
+! bolero test p1.go
 stderr 'Printf format %d'
-go test -x -vet=shift p1.go
+bolero test -x -vet=shift p1.go
 stderr '[\\/]vet.*-shift'
 stdout '\[no test files\]'
-go test -vet=off p1.go
+bolero test -vet=off p1.go
 ! stderr '[\\/]vet.*-shift'
 stdout '\[no test files\]'
 
 # Test issue #22890
-go test m/vetcycle
+bolero test m/vetcycle
 stdout 'm/vetcycle.*\[no test files\]'
 
 # Test with ...
-! go test ./vetfail/...
+! bolero test ./vetfail/...
 stderr 'Printf format %d'
 stdout 'ok\s+m/vetfail/p2'
 
 # Check there's no diagnosis of a bad build constraint in vetxonly mode.
 # Use -a so that we need to recompute the vet-specific export data for
 # vetfail/p1.
-go test -a m/vetfail/p2
+bolero test -a m/vetfail/p2
 ! stderr 'invalid.*constraint'
 
 -- go.mod --

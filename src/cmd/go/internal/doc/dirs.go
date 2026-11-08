@@ -41,7 +41,7 @@ type Dirs struct {
 
 var dirs Dirs
 
-// dirsInit starts the scanning of package directories in GOROOT and GOPATH. Any
+// dirsInit starts the scanning of package directories in BOLERO_ROOT and BOLERO_PATH. Any
 // extra paths passed to it are included in the channel.
 func dirsInit(extra ...Dir) {
 	dirs.hist = make([]Dir, 0, 1000)
@@ -50,12 +50,12 @@ func dirsInit(extra ...Dir) {
 	go dirs.walk(codeRoots())
 }
 
-// goCmd returns the "go" command path corresponding to cfg.GOROOT.
+// goCmd returns the "bolero" command path corresponding to cfg.GOROOT.
 func goCmd() string {
 	if cfg.GOROOT == "" {
-		return "go"
+		return "bolero"
 	}
-	return filepath.Join(cfg.GOROOT, "bin", "go")
+	return filepath.Join(cfg.GOROOT, "bin", "bolero")
 }
 
 // Reset puts the scan back at the beginning.
@@ -80,7 +80,7 @@ func (d *Dirs) Next() (Dir, bool) {
 	return dir, ok
 }
 
-// walk walks the trees in GOROOT and GOPATH.
+// walk walks the trees in BOLERO_ROOT and BOLERO_PATH.
 func (d *Dirs) walk(roots []Dir) {
 	for _, root := range roots {
 		d.bfsWalkRoot(root)
@@ -125,7 +125,7 @@ func (d *Dirs) bfsWalkRoot(root Dir) {
 				}
 				// Entry is a directory.
 
-				// The go tool ignores directories starting with ., _, or named "testdata".
+				// The bolero tool ignores directories starting with ., _, or named "testdata".
 				if name[0] == '.' || name[0] == '_' || name == "testdata" {
 					continue
 				}
@@ -157,10 +157,10 @@ func (d *Dirs) bfsWalkRoot(root Dir) {
 	}
 }
 
-var testGOPATH = false // force GOPATH use for testing
+var testGOPATH = false // force BOLERO_PATH use for testing
 
 // codeRoots returns the code roots to search for packages.
-// In GOPATH mode this is GOROOT/src and GOPATH/src, with empty import paths.
+// In BOLERO_PATH mode this is BOLERO_ROOT/src and BOLERO_PATH/src, with empty import paths.
 // In module mode, this is each module root, with an import path set to its module path.
 func codeRoots() []Dir {
 	codeRootsCache.once.Do(func() {
@@ -196,7 +196,7 @@ func findCodeRoots() []Dir {
 				// Modules are enabled, but the working directory is outside any module.
 				// We can still access std, cmd, and packages specified as source files
 				// on the command line, but there are no module roots.
-				// Avoid 'go list -m all' below, since it will not work.
+				// Avoid 'bolero list -m all' below, since it will not work.
 				return list
 			}
 		}
@@ -212,7 +212,7 @@ func findCodeRoots() []Dir {
 		return list
 	}
 
-	// Find module root directories from go list.
+	// Find module root directories from bolero list.
 	// Eventually we want golang.org/x/tools/go/packages
 	// to handle the entire file system search and become go/packages,
 	// but for now enumerating the module roots lets us fit modules
@@ -261,7 +261,7 @@ func vendorEnabled() (*moduleJSON, bool, error) {
 		return nil, false, err
 	}
 
-	stdout, _ := exec.Command(goCmd(), "env", "GOFLAGS").Output()
+	stdout, _ := exec.Command(goCmd(), "env", "BOLERO_FLAGS").Output()
 	goflags := string(bytes.TrimSpace(stdout))
 	matches := modFlagRegexp.FindStringSubmatch(goflags)
 	var modFlag string
@@ -287,7 +287,7 @@ func vendorEnabled() (*moduleJSON, bool, error) {
 }
 
 // getMainModuleAnd114 gets the main module's information and whether the
-// go command in use is 1.14+. This is the information needed to figure out
+// bolero command in use is 1.14+. This is the information needed to figure out
 // if vendoring should be enabled.
 func getMainModuleAnd114() (*moduleJSON, bool, error) {
 	const format = `{{.Path}}

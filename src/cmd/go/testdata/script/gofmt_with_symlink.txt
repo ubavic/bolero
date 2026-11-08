@@ -5,14 +5,14 @@
 
 cd $WORK/a
 cp issue-original.go issue-expected.go
-exec go fmt issue-expected.go
+exec bolero fmt issue-expected.go
 ! cmp -q issue-expected.go issue-original.go
 
 # Create that symlink.
 exec ln -s issue-original.go issue-symlink.go
 
-# Now go fmt it.
-exec go fmt issue-symlink.go
+# Now bolero fmt it.
+exec bolero fmt issue-symlink.go
 
 # Ensure that the symlinked file is equal to the expected.
 cmp issue-expected.go issue-symlink.go

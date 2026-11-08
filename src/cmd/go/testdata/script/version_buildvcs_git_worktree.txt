@@ -1,4 +1,4 @@
-# Test that 'go build' stamps VCS information when building from a git worktree.
+# Test that 'bolero build' stamps VCS information when building from a git worktree.
 # See https://go.dev/issue/58218.
 
 [!git] skip
@@ -13,23 +13,23 @@ exec git add -A
 exec git commit -m 'initial commit'
 
 # Sanity check: building from main repo includes VCS info.
-go build -o main.exe .
-go version -m main.exe
+bolero build -o main.exe .
+bolero version -m main.exe
 stdout '^\tbuild\tvcs=git$'
 stdout '^\tbuild\tvcs.modified=false$'
 
 # Create a worktree and build from it.
 exec git worktree add ../worktree HEAD
 cd ../worktree
-go build -o worktree.exe .
-go version -m worktree.exe
+bolero build -o worktree.exe .
+bolero version -m worktree.exe
 stdout '^\tbuild\tvcs=git$'
 stdout '^\tbuild\tvcs.modified=false$'
 
 # Verify that vcs.modified is detected in the worktree.
 cp ../changed.go a.go
-go build -o modified.exe .
-go version -m modified.exe
+bolero build -o modified.exe .
+bolero version -m modified.exe
 stdout '^\tbuild\tvcs.modified=true$'
 
 -- repo/go.mod --

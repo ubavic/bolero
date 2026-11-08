@@ -1,9 +1,9 @@
-[short] skip 'runs go build'
+[short] skip 'runs bolero build'
 [GOOS:plan9] skip 'signals differ on Plan 9'
 [GOOS:windows] skip 'os.Interrupt is not implemented on Windows'
 
-! go tool interrupter
-stderr 'go tool interrupter: signal: interrupt'
+! bolero tool interrupter
+stderr 'bolero tool interrupter: signal: interrupt'
 
 -- go.mod --
 module example.com/interrupter

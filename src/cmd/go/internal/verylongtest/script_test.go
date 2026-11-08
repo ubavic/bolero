@@ -29,15 +29,15 @@ func TestScript(t *testing.T) {
 
 	engine, env := scripttest.NewEngine(t, nil)
 	modcache := filepath.Join(t.TempDir(), "modcache")
-	env = append(env, "GOMODCACHE="+modcache)
-	// Remove write only permissions on GOMODCACHE so we can clear its files.
+	env = append(env, "BOLERO_MODCACHE="+modcache)
+	// Remove write only permissions on BOLERO_MODCACHE so we can clear its files.
 	t.Cleanup(func() {
 		filepath.WalkDir(modcache, func(path string, info fs.DirEntry, err error) error {
 			os.Chmod(path, 0777)
 			return nil
 		})
 	})
-	env = append(env, "GOROOT="+runtime.GOROOT())
+	env = append(env, "BOLERO_ROOT="+runtime.GOROOT())
 	go404proxyAddr := start404Proxy(t)
 	env = append(env, "TESTGO_404_PROXY_ADDR="+go404proxyAddr)
 	engine.Conds["net"] = script.PrefixCondition("can connect to external network host <suffix>", hasNet)

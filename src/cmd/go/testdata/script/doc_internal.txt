@@ -1,18 +1,18 @@
-# go doc prefers non-internal packages for shorthand package paths.
+# bolero doc prefers non-internal packages for shorthand package paths.
 
-env GO111MODULE=off
+env BOLERO_MODULE=off
 cd example.com/z/docpick
 
-go doc docpick.Public
+bolero doc docpick.Public
 stdout 'package docpick // import "example.com/z/docpick"'
 stdout 'func Public'
 ! stdout 'internal/docpick'
 
-! go doc docpick.DoesNotExist
+! bolero doc docpick.DoesNotExist
 stderr 'doc: no symbol DoesNotExist in package example.com/z/docpick'
 ! stderr 'internal/docpick'
 
-go doc onlyinternal.Only
+bolero doc onlyinternal.Only
 stdout 'package onlyinternal // import "example.com/internal/onlyinternal"'
 stdout 'func Only'
 

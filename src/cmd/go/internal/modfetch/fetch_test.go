@@ -236,7 +236,7 @@ func TestSumDBKeyTransition(t *testing.T) {
 		latestPath = filepath.Join(cfg.SumdbDir, name, "latest")
 		cacheDir   = filepath.Join(cfg.GOMODCACHE, "cache/download/sumdb", name)
 	)
-	// clearCache makes the go command forget everything about the database.
+	// clearCache makes the bolero command forget everything about the database.
 	clearCache := func(t *testing.T) {
 		t.Helper()
 		for _, dir := range []string{filepath.Dir(latestPath), cacheDir} {
@@ -266,7 +266,7 @@ func TestSumDBKeyTransition(t *testing.T) {
 		ops.url = srv.URL
 		return ops
 	}
-	// lookup looks up mod like a new go command whose knownGOSUMDB entry for
+	// lookup looks up mod like a new bolero command whose knownGOSUMDB entry for
 	// the test database is keys. We need to use knownGOSUMDB since support for
 	// multiple keys is only available to knownGOSUMDB currently.
 	lookup := func(srv *multiSignServer, keys []string, mod module.Version) (string, []string, error) {
@@ -318,7 +318,7 @@ func TestSumDBKeyTransition(t *testing.T) {
 		}
 		verifyDualSigned(t, latestData)
 
-		// A second go command finds the dual-signed record in its cache
+		// A second bolero command finds the dual-signed record in its cache
 		// and does not ask the server again.
 		mustLookup(t, srv, hybridKeys, modA)
 		if got := srv.requests.Swap(0); got != 0 {
@@ -412,7 +412,7 @@ func TestSumDBKeyTransition(t *testing.T) {
 		}
 		verifyDualSigned(t, treeMsg)
 
-		// The next go command finds the dual-signed record in its cache
+		// The next bolero command finds the dual-signed record in its cache
 		// and does not ask the server again.
 		mustLookup(t, srv, hybridKeys, modA)
 		if got := srv.requests.Swap(0); got != 0 {
@@ -434,7 +434,7 @@ func TestSumDBKeyTransition(t *testing.T) {
 		} {
 			t.Run(tc.name, func(t *testing.T) {
 				if os.Getenv("GO_TEST_SUMDB_FORK") == "" {
-					// The go command exits the process when it detects a
+					// The bolero command exits the process when it detects a
 					// fork, so the case below runs in a child: this test
 					// binary, re-run for just this case with
 					// GO_TEST_SUMDB_FORK=1. Here in the parent we only check
@@ -461,7 +461,7 @@ func TestSumDBKeyTransition(t *testing.T) {
 					t.Fatal(err)
 				}
 
-				// The go command must exit here with SECURITY ERROR, which
+				// The bolero command must exit here with SECURITY ERROR, which
 				// the parent checks for. If this returned, the child would
 				// pass and the parent would fail.
 				lookup(honest, hybridKeys, modB)
@@ -481,7 +481,7 @@ func TestSumDBKeyTransition(t *testing.T) {
 			t.Fatal(err)
 		}
 
-		// The go command must fail on the unreadable /latest without hitting
+		// The bolero command must fail on the unreadable /latest without hitting
 		// the server and must not overwrite it.
 		if _, _, err := lookup(srv, hybridKeys, modA); err == nil || !strings.Contains(err.Error(), "reading tree note") {
 			t.Fatalf("lookupSumDB(%v) = %v, want note verification error", modA, err)

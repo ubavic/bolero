@@ -1,12 +1,12 @@
 # Ensure buildinfo is populated on test binaries even if they
 # are not tests for package main. See issue #33976.
 
-[short] skip 'invokes go test'
+[short] skip 'invokes bolero test'
 
-go mod init foo
-go get example.com/version@v1.0.0
+bolero mod init foo
+bolero get example.com/version@v1.0.0
 
-go test -v
+bolero test -v
 stdout '(devel)'
 stdout 'example.com/version v1.0.0'
 
