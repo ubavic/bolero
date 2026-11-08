@@ -1,25 +1,25 @@
 env TEST_GODOC_URL_FILE=$WORK/url.txt
 
 # Outside of a module.
-go doc -http
+bolero doc -http
 grep '/std' $TEST_GODOC_URL_FILE
 
 # Inside a module with a major version suffix.
 # We should use the major version suffix rather than
 # the location in the gopath (#75976).
 cd example.com/m
-go doc -http
+bolero doc -http
 grep '/example.com/m/v5' $TEST_GODOC_URL_FILE
-go doc -http .
+bolero doc -http .
 grep '/example.com/m/v5' $TEST_GODOC_URL_FILE
 
-# In GOPATH mode, we should use the location in the GOPATH.
-env GO111MODULE=off
-go doc -http
+# In BOLERO_PATH mode, we should use the location in the BOLERO_PATH.
+env BOLERO_MODULE=off
+bolero doc -http
 grep '/std' $TEST_GODOC_URL_FILE
-# TODO(matloob): This should probably this be the same as 'go doc -http .'
+# TODO(matloob): This should probably this be the same as 'bolero doc -http .'
 ! grep '/example.com/m' $TEST_GODOC_URL_FILE
-go doc -http .
+bolero doc -http .
 grep '/example.com/m' $TEST_GODOC_URL_FILE
 ! grep '/example.com/m/v5' $TEST_GODOC_URL_FILE
 

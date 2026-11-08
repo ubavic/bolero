@@ -2,7 +2,7 @@
 // Use of this source code is governed by a BSD-style
 // license that can be found in the LICENSE file.
 
-// go work use
+// bolero work use
 
 package workcmd
 
@@ -24,7 +24,7 @@ import (
 )
 
 var cmdUse = &base.Command{
-	UsageLine: "go work use [-r] [moddirs]",
+	UsageLine: "bolero work use [-r] [moddirs]",
 	Short:     "add modules to workspace file",
 	Long: `Use provides a command-line interface for adding
 directories, optionally recursively, to a go.work file.
@@ -38,14 +38,14 @@ do not exist.
 Use updates the go line in go.work to specify a version at least as
 new as all the go lines in the used modules, both preexisting ones
 and newly added ones. With no arguments, this update is the only
-thing that go work use does.
+thing that bolero work use does.
 
 The -r flag searches recursively for modules in the argument
 directories, and the use command operates as if each of the directories
 were specified as arguments. When -r is used, symlinks to directories
 within the argument tree are ignored.
 
-The go command matches use paths to module directories without resolving
+The bolero command matches use paths to module directories without resolving
 symbolic links. A use directive that names a symlink to a directory is
 not interchangeable with one that names the symlink's target.
 
@@ -69,7 +69,7 @@ func runUse(ctx context.Context, cmd *base.Command, args []string) {
 	moduleLoader.InitWorkfile()
 	gowork := modload.WorkFilePath(moduleLoader)
 	if gowork == "" {
-		base.Fatalf("go: no go.work file found\n\t(run 'go work init' first or specify path using GOWORK environment variable)")
+		base.Fatalf("bolero: no go.work file found\n\t(run 'bolero work init' first or specify path using BOLERO_WORK environment variable)")
 	}
 	wf, err := modload.ReadWorkFile(gowork)
 	if err != nil {
@@ -123,7 +123,7 @@ func workUse(ctx context.Context, s *modload.Loader, gowork string, wf *modfile.
 		}
 
 		if dup := keepDirs[absDir]; dup != "" && dup != dir {
-			base.Errorf(`go: already added "%s" as "%s"`, dir, dup)
+			base.Errorf(`bolero: already added "%s" as "%s"`, dir, dup)
 		}
 		keepDirs[absDir] = dir
 	}

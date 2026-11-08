@@ -47,7 +47,7 @@ func readVendorList(vendorDir string) {
 		data, err := os.ReadFile(vendorFile)
 		if err != nil {
 			if !errors.Is(err, fs.ErrNotExist) {
-				base.Fatalf("go: %s", err)
+				base.Fatalf("bolero: %s", err)
 			}
 			return
 		}
@@ -279,6 +279,6 @@ func checkVendorConsistency(ld *Loader, indexes []*modFileIndex, modFiles []*mod
 		if ld.inWorkspaceMode() {
 			subcmd = "work"
 		}
-		base.Fatalf("go: inconsistent vendoring in %s:%s\n\n\tTo ignore the vendor directory, use -mod=readonly or -mod=mod.\n\tTo sync the vendor directory, run:\n\t\tgo %s vendor", filepath.Dir(VendorDir(ld)), vendErrors, subcmd)
+		base.Fatalf("bolero: inconsistent vendoring in %s:%s\n\n\tTo ignore the vendor directory, use -mod=readonly or -mod=mod.\n\tTo sync the vendor directory, run:\n\t\tbolero %s vendor", filepath.Dir(VendorDir(ld)), vendErrors, subcmd)
 	}
 }

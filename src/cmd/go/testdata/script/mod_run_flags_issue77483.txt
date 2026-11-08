@@ -1,4 +1,4 @@
-# Regression test for https://go.dev/issue/77483: 'go run -C' should not panic.
+# Regression test for https://go.dev/issue/77483: 'bolero run -C' should not panic.
 
-! go run -C
+! bolero run -C
 stderr 'flag needs an argument: -C'

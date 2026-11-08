@@ -1,18 +1,18 @@
-[short] skip 'runs go build'
+[short] skip 'runs bolero build'
 
 # Tool name can't be empty. Issue #74757.
-! go tool ''
-stderr 'go: no such tool ""'
+! bolero tool ''
+stderr 'bolero: no such tool ""'
 
-! go tool -n ''
-stderr 'go: no such tool ""'
+! bolero tool -n ''
+stderr 'bolero: no such tool ""'
 
 # Invalid tool name
-! go tool @
-stderr 'go: no such tool "@"'
+! bolero tool @
+stderr 'bolero: no such tool "@"'
 
-! go tool -n @
-stderr 'go: no such tool "@"'
+! bolero tool -n @
+stderr 'bolero: no such tool "@"'
 
 -- go.mod --
 module example.com/foo

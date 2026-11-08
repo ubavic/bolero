@@ -8,22 +8,22 @@ import "cmd/go/internal/base"
 
 var HelpC = &base.Command{
 	UsageLine: "c",
-	Short:     "calling between Go and C",
+	Short:     "calling between Bolero and C",
 	Long: `
-There are two different ways to call between Go and C/C++ code.
+There are two different ways to call between Bolero and C/C++ code.
 
-The first is the cgo tool, which is part of the Go distribution. For
-information on how to use it see the cgo documentation (go doc cmd/cgo).
+The first is the cgo tool, which is part of the Bolero distribution. For
+information on how to use it see the cgo documentation (bolero doc cmd/cgo).
 
 The second is the SWIG program, which is a general tool for
 interfacing between languages. For information on SWIG see
-https://swig.org/. When running go build, any file with a .swig
+https://swig.org/. When running bolero build, any file with a .swig
 extension will be passed to SWIG. Any file with a .swigcxx extension
 will be passed to SWIG with the -c++ option. A package can't be just
 a .swig or .swigcxx file; there must be at least one .go file, even if
 it has just a package clause.
 
-When either cgo or SWIG is used, go build will pass any .c, .m, .s, .S
+When either cgo or SWIG is used, bolero build will pass any .c, .m, .s, .S
 or .sx files to the C compiler, and any .cc, .cpp, .cxx files to the C++
 compiler. The CC or CXX environment variables may be set to determine
 the C or C++ compiler, respectively, to use.
@@ -64,10 +64,10 @@ File system paths denote the package contained within the given directory.
 Relative paths can be used as a shorthand on the command line.
 If you are working in the directory containing the code imported as
 "unicode" and want to run the tests for "unicode/utf8", you can type
-"go test ./utf8" instead of needing to specify the full path.
-Similarly, in the reverse situation, "go test .." will test "unicode" from
+"bolero test ./utf8" instead of needing to specify the full path.
+Similarly, in the reverse situation, "bolero test .." will test "unicode" from
 the "unicode/utf8" directory. Relative patterns are also allowed, such as
-"go test ./..." to test all subdirectories.
+"bolero test ./..." to test all subdirectories.
 
 File system patterns expanded with the "..." wildcard exclude the following:
 
@@ -87,7 +87,7 @@ can only be matched by changing the working directory into module.
 
 Import path patterns
 
-Patterns may be import paths as described in "go help importpath".
+Patterns may be import paths as described in "bolero help importpath".
 Import path patterns natch the packages from modules in the build list.
 The "build list" is the list of module versions used for a build.
 See https://go.dev/ref/mod#glos-build-list for more details.
@@ -119,28 +119,28 @@ The following reserved names expand to a set of packages:
 
 - "all" expands to all packages in the main module (or workspace modules) and
 their dependencies, including dependencies needed by tests of any of those. In
-the legacy GOPATH mode, "all" expands to all packages found in all the GOPATH trees.
+the legacy BOLERO_PATH mode, "all" expands to all packages found in all the BOLERO_PATH trees.
 
 - "std" expands to all the packages in the standard library
 and their internal libraries.
 
-- "cmd" expands to the Go repository's commands and their
+- "cmd" expands to the Bolero repository's commands and their
 internal libraries.
 
 List of .go files
 
 If the pattern is a list of Go files rather than a complete package,
-the go command synthesizes a virtual package named "command-line-arguments"
+the bolero command synthesizes a virtual package named "command-line-arguments"
 containing just the given files. In most cases, it is an error
-to do so (e.g. "go build main.go" or "go build *.go").
+to do so (e.g. "bolero build main.go" or "bolero build *.go").
 Instead prefer to operate on complete packages (directories),
-such as: "go build ."
+such as: "bolero build ."
 
 Package names
 
 Packages are identified by their import path.
 Import paths for packages in the standard library use their
-relative path under "$GOROOT/src".
+relative path under "$BOLERO_ROOT/src".
 Import paths for all other packages are a combination of their module name
 and their relative directory path within the module.
 Within a program, all packages must be identified by a unique import path.
@@ -155,13 +155,13 @@ Package names do not have to be unique within a module,
 but packages that share the same name can't be imported
 together without one of them being aliased to a different name.
 
-As the go command primarily operates on directories,
+As the bolero command primarily operates on directories,
 all non test .go files within a directory (excluding subdirectories)
 should share the same package declaration.
 Test files may suffix their package declaration with "_test",
 tests in these files are compiled as a separate package
 and don't have access to unexported identifiers of their corresponding
-package. See "go help test" and "go help testflag" for details.
+package. See "bolero help test" and "bolero help testflag" for details.
 
 There following package names have special meanings:
 
@@ -170,13 +170,13 @@ There following package names have special meanings:
 
 - "documentation"  indicates documentation for a non-Go program
 in the directory. Files in package documentation are ignored
-by the go command.
+by the bolero command.
 
 - "_test" suffix in "*_test.go" files. These form a separate test
 package that only has access to the colocated package's exported
-identifiers. See "go doc testing" for details.
+identifiers. See "bolero doc testing" for details.
 
-For more information about import paths, see "go help importpath".
+For more information about import paths, see "bolero help importpath".
 `,
 }
 
@@ -187,7 +187,7 @@ var HelpImportPath = &base.Command{
 An import path is used to uniquely identify and locate a package.
 In general, an import path denotes either a standard library package
 (such as "unicode/utf8") or a package found in a module (for more
-details see: 'go help modules').
+details see: 'bolero help modules').
 
 The standard library reserves all import paths without a dot in the
 first element for its packages. See "Fully-qualified import paths"
@@ -252,7 +252,7 @@ containing a dot, e.g. "github.com/user/repo", or "example.com/project".
 A module path may point directly to a code hosting service,
 or to a custom address that points to the code hosting service in a html meta tags.
 Modules may also use the reserved names "example" for documentation
-and "test" for testing. These modules cannot be fetched by the go command.
+and "test" for testing. These modules cannot be fetched by the bolero command.
 
 Import paths belonging to modules hosted on common code hosting sites have special syntax:
 
@@ -281,7 +281,7 @@ Import paths belonging to modules hosted on common code hosting sites have speci
 		import "hub.jazz.net/git/user/project/sub/directory"
 
 For modules hosted on other servers, import paths may either be qualified
-with the version control type, or the go tool can dynamically fetch
+with the version control type, or the bolero tool can dynamically fetch
 the import path over https/http and discover where the code resides
 from a <meta> tag in the HTML.
 
@@ -317,10 +317,10 @@ download tries https://, then git+ssh://.
 By default, downloads are restricted to known secure protocols
 (e.g. https, ssh). To override this setting for Git downloads, the
 GIT_ALLOW_PROTOCOL environment variable can be set (For more details see:
-'go help environment').
+'bolero help environment').
 
 If the import path is not a known code hosting site and also lacks a
-version control qualifier, the go tool attempts to fetch the import
+version control qualifier, the bolero tool attempts to fetch the import
 over https/http and looks for a <meta> tag in the document's HTML
 <head>.
 
@@ -329,18 +329,18 @@ The meta tag has the form:
 	<meta name="go-import" content="import-prefix vcs repo-root">
 
 Starting in Go 1.25, an optional subdirectory will be recognized by the
-go command:
+bolero command:
 
 	<meta name="go-import" content="import-prefix vcs repo-root subdir">
 
 The import-prefix is the import path corresponding to the repository
 root. It must be a prefix or an exact match of the package being
-fetched with "go get". If it's not an exact match, another http
+fetched with "bolero get". If it's not an exact match, another http
 request is made at the prefix to verify the <meta> tags match.
 
 The meta tag should appear as early in the file as possible.
 In particular, it should appear before any raw JavaScript or CSS,
-to avoid confusing the go command's restricted parser.
+to avoid confusing the bolero command's restricted parser.
 
 The vcs is one of "fossil", "git", "hg", "svn".
 
@@ -348,8 +348,8 @@ The repo-root is the root of the version control system
 containing a scheme and not containing a .vcs qualifier.
 
 The subdir specifies the directory within the repo-root where the
-Go module's root (including its go.mod file) is located. It allows
-you to organize your repository with the Go module code in a subdirectory
+Bolero module's root (including its go.mod file) is located. It allows
+you to organize your repository with the Bolero module code in a subdirectory
 rather than directly at the repository's root.
 If set, all vcs tags must be prefixed with "subdir". i.e. "subdir/v1.2.3"
 
@@ -360,20 +360,20 @@ For example,
 will result in the following requests:
 
 	https://example.org/pkg/foo?go-get=1 (preferred)
-	http://example.org/pkg/foo?go-get=1  (fallback, only with use of correctly set GOINSECURE)
+	http://example.org/pkg/foo?go-get=1  (fallback, only with use of correctly set BOLERO_INSECURE)
 
 If that page contains the meta tag
 
 	<meta name="go-import" content="example.org git https://code.org/r/p/exproj">
 
-the go tool will verify that https://example.org/?go-get=1 contains the
+the bolero tool will verify that https://example.org/?go-get=1 contains the
 same meta tag and then download the code from the Git repository at https://code.org/r/p/exproj
 
 If that page contains the meta tag
 
 	<meta name="go-import" content="example.org git https://code.org/r/p/exproj foo/subdir">
 
-the go tool will verify that https://example.org/?go-get=1 contains the same meta
+the bolero tool will verify that https://example.org/?go-get=1 contains the same meta
 tag and then download the code from the "foo/subdir" subdirectory within the Git repository
 at https://code.org/r/p/exproj
 
@@ -395,37 +395,37 @@ proxy protocol.
 
 var HelpGopath = &base.Command{
 	UsageLine: "gopath",
-	Short:     "GOPATH environment variable",
+	Short:     "BOLERO_PATH environment variable",
 	Long: `
-The GOPATH environment variable is used to change the default
+The BOLERO_PATH environment variable is used to change the default
 location to store the module cache and installed binaries, if
-not overridden by GOMODCACHE and GOBIN respectively.
+not overridden by BOLERO_MODCACHE and BOLERO_BIN respectively.
 
-Most users don't need to explicitly set GOPATH.
-If the environment variable is unset, GOPATH defaults
+Most users don't need to explicitly set BOLERO_PATH.
+If the environment variable is unset, BOLERO_PATH defaults
 to a subdirectory named "go" in the user's home directory
 ($HOME/go on Unix, %USERPROFILE%\go on Windows),
-unless that directory holds a Go distribution.
-Run "go env GOPATH" to see the current GOPATH.
+unless that directory holds a Bolero distribution.
+Run "bolero env BOLERO_PATH" to see the current BOLERO_PATH.
 
 The module cache is stored in the directory specified by
-GOPATH/pkg/mod. If GOMODCACHE is set, it will be used
+BOLERO_PATH/pkg/mod. If BOLERO_MODCACHE is set, it will be used
 as the directory to store the module cache instead.
 
-Executables installed using 'go install' are placed in the
-directory specified by GOPATH/bin or, if GOBIN is set, by GOBIN.
+Executables installed using 'bolero install' are placed in the
+directory specified by BOLERO_PATH/bin or, if BOLERO_BIN is set, by BOLERO_BIN.
 
-GOPATH mode
+BOLERO_PATH mode
 
-The GOPATH environment variable is also used by a legacy behavior of the
-toolchain called GOPATH mode that allows some older projects, created before
+The BOLERO_PATH environment variable is also used by a legacy behavior of the
+toolchain called BOLERO_PATH mode that allows some older projects, created before
 modules were introduced in Go 1.11 and never updated to use modules,
 to continue to build.
 
-GOPATH mode is enabled when modules are disabled, either when GO111MODULE=off,
-or when GO111MODULE=auto, and the working directory is not in a module or workspace.
+BOLERO_PATH mode is enabled when modules are disabled, either when BOLERO_MODULE=off,
+or when BOLERO_MODULE=auto, and the working directory is not in a module or workspace.
 
-In GOPATH mode, packages are located using the GOPATH environment variable,
+In BOLERO_PATH mode, packages are located using the BOLERO_PATH environment variable,
 which specifies a list of paths to search:
 On Unix, the value is a colon-separated string.
 On Windows, the value is a semicolon-separated string.
@@ -433,19 +433,19 @@ On Plan 9, the value is a list.
 The first element of this list is used to set the default module cache and
 binary install directory locations as described above.
 
-See https://go.dev/wiki/SettingGOPATH to set a custom GOPATH.
+See https://go.dev/wiki/SettingGOPATH to set a custom BOLERO_PATH.
 
-Each directory listed in GOPATH must have a prescribed structure:
+Each directory listed in BOLERO_PATH must have a prescribed structure:
 
 The src directory holds source code. The path below src
 determines the import path or executable name.
 
 The pkg directory holds installed package objects.
-As in the Go tree, each target operating system and
+As in the Bolero tree, each target operating system and
 architecture pair has its own subdirectory of pkg
 (pkg/GOOS_GOARCH).
 
-If DIR is a directory listed in the GOPATH, a package with
+If DIR is a directory listed in the BOLERO_PATH, a package with
 source in DIR/src/foo/bar can be imported as "foo/bar" and
 has its compiled form installed to "DIR/pkg/GOOS_GOARCH/foo/bar.a".
 
@@ -455,13 +455,13 @@ the final element, not the entire path. That is, the
 command with source in DIR/src/foo/quux is installed into
 DIR/bin/quux, not DIR/bin/foo/quux. The "foo/" prefix is stripped
 so that you can add DIR/bin to your PATH to get at the
-installed commands. If the GOBIN environment variable is
+installed commands. If the BOLERO_BIN environment variable is
 set, commands are installed to the directory it names instead
-of DIR/bin. GOBIN must be an absolute path.
+of DIR/bin. BOLERO_BIN must be an absolute path.
 
 Here's an example directory layout:
 
-    GOPATH=/home/user/go
+    BOLERO_PATH=/home/user/go
 
     /home/user/go/
         src/
@@ -477,15 +477,15 @@ Here's an example directory layout:
                 foo/
                     bar.a          (installed package object)
 
-Go searches each directory listed in GOPATH to find source code,
+Bolero searches each directory listed in BOLERO_PATH to find source code,
 but new packages are always downloaded into the first directory
 in the list.
 
 See https://go.dev/doc/code.html for an example.
 
-GOPATH mode vendor directories
+BOLERO_PATH mode vendor directories
 
-In GOPATH mode, code below a directory named "vendor" is importable only
+In BOLERO_PATH mode, code below a directory named "vendor" is importable only
 by code in the directory tree rooted at the parent of "vendor",
 and only using an import path that omits the prefix up to and
 including the vendor element.
@@ -515,20 +515,20 @@ and a new foo/vendor/crash/bang directory added:
 The same visibility rules apply as for internal, but the code
 in z.go is imported as "baz", not as "foo/vendor/baz".
 
-Code in GOPATH mode vendor directories deeper in the source tree shadows
+Code in BOLERO_PATH mode vendor directories deeper in the source tree shadows
 code in higher directories. Within the subtree rooted at foo, an import
 of "crash/bang" resolves to "foo/vendor/crash/bang", not the
 top-level "crash/bang".
 
-Code in GOPATH mode vendor directories is not subject to
-GOPATH mode import path checking (see 'go help importpath').
+Code in BOLERO_PATH mode vendor directories is not subject to
+BOLERO_PATH mode import path checking (see 'bolero help importpath').
 
-In GOPATH mode, the default GODEBUG values built into a binary
+In BOLERO_PATH mode, the default GODEBUG values built into a binary
 will be the same GODEBUG values as when a module specifies
 "godebug default=go1.20". To use different GODEBUG settings, the
 GODEBUG environment variable must be set to override those values.
 This also means that the standard library tests will not run
-properly with GO111MODULE=off.
+properly with BOLERO_MODULE=off.
 
 See https://go.dev/s/go15vendor for details.
 
@@ -542,99 +542,99 @@ var HelpEnvironment = &base.Command{
 	Short:     "environment variables",
 	Long: `
 
-The go command and the tools it invokes consult environment variables
+The bolero command and the tools it invokes consult environment variables
 for configuration. If an environment variable is unset or empty, the go
 command uses a sensible default setting. To see the effective setting of
-the variable <NAME>, run 'go env <NAME>'. To change the default setting,
-run 'go env -w <NAME>=<VALUE>'. Defaults changed using 'go env -w'
-are recorded in a Go environment configuration file stored in the
+the variable <NAME>, run 'bolero env <NAME>'. To change the default setting,
+run 'bolero env -w <NAME>=<VALUE>'. Defaults changed using 'bolero env -w'
+are recorded in a Bolero environment configuration file stored in the
 per-user configuration directory, as reported by os.UserConfigDir.
 The location of the configuration file can be changed by setting
-the environment variable GOENV, and 'go env GOENV' prints the
-effective location, but 'go env -w' cannot change the default location.
-See 'go help env' for details.
+the environment variable BOLERO_ENV, and 'bolero env BOLERO_ENV' prints the
+effective location, but 'bolero env -w' cannot change the default location.
+See 'bolero help env' for details.
 
 General-purpose environment variables:
 
 	GCCGO
-		The gccgo command to run for 'go build -compiler=gccgo'.
-	GO111MODULE
-		Controls whether the go command runs in module-aware mode or GOPATH mode.
+		The gccgo command to run for 'bolero build -compiler=gccgo'.
+	BOLERO_MODULE
+		Controls whether the bolero command runs in module-aware mode or BOLERO_PATH mode.
 		May be "off", "on", or "auto".
 		See https://go.dev/ref/mod#mod-commands.
 	GOARCH
 		The architecture, or processor, for which to compile code.
 		Examples are amd64, 386, arm, ppc64.
-	GOAUTH
+	BOLERO_AUTH
 		Controls authentication for go-import and HTTPS module mirror interactions.
-		See 'go help goauth'.
-	GOBIN
-		The directory where 'go install' will install a command.
-	GOCACHE
-		The directory where the go command will store cached
+		See 'bolero help goauth'.
+	BOLERO_BIN
+		The directory where 'bolero install' will install a command.
+	BOLERO_CACHE
+		The directory where the bolero command will store cached
 		information for reuse in future builds. Must be an absolute path.
-	GOCACHEPROG
+	BOLERO_CACHEPROG
 		A command (with optional space-separated flags) that implements an
-		external go command build cache.
-		See 'go doc cmd/go/internal/cacheprog'.
+		external bolero command build cache.
+		See 'bolero doc cmd/go/internal/cacheprog'.
 	GODEBUG
-		Enable various debugging facilities for programs built with Go,
-		including the go command. Cannot be set using 'go env -w'.
+		Enable various debugging facilities for programs built with Bolero,
+		including the bolero command. Cannot be set using 'bolero env -w'.
 		See https://go.dev/doc/godebug for details.
-	GOENV
-		The location of the Go environment configuration file.
-		Cannot be set using 'go env -w'.
-		Setting GOENV=off in the environment disables the use of the
+	BOLERO_ENV
+		The location of the Bolero environment configuration file.
+		Cannot be set using 'bolero env -w'.
+		Setting BOLERO_ENV=off in the environment disables the use of the
 		default configuration file.
-	GOFLAGS
+	BOLERO_FLAGS
 		A space-separated list of -flag=value settings to apply
-		to go commands by default, when the given flag is known by
+		to bolero commands by default, when the given flag is known by
 		the current command. Each entry must be a standalone flag.
 		Because the entries are space-separated, flag values must
 		not contain spaces. Flags listed on the command line
 		are applied after this list and therefore override it.
-	GOINSECURE
+	BOLERO_INSECURE
 		Comma-separated list of glob patterns (in the syntax of Go's path.Match)
 		of module path prefixes that should always be fetched in an insecure
 		manner. Only applies to dependencies that are being fetched directly.
-		GOINSECURE does not disable checksum database validation. GOPRIVATE or
-		GONOSUMDB may be used to achieve that.
-	GOMODCACHE
-		The directory where the go command will store downloaded modules.
+		BOLERO_INSECURE does not disable checksum database validation. BOLERO_PRIVATE or
+		BOLERO_NOSUMDB may be used to achieve that.
+	BOLERO_MODCACHE
+		The directory where the bolero command will store downloaded modules.
 	GOOS
 		The operating system for which to compile code.
 		Examples are linux, darwin, windows, netbsd.
-	GOPATH
-		Controls where various files are stored. See: 'go help gopath'.
-	GOPRIVATE, GONOPROXY, GONOSUMDB
+	BOLERO_PATH
+		Controls where various files are stored. See: 'bolero help gopath'.
+	BOLERO_PRIVATE, BOLERO_NOPROXY, BOLERO_NOSUMDB
 		Comma-separated list of glob patterns (in the syntax of Go's path.Match)
 		of module path prefixes that should always be fetched directly
 		or that should not be compared against the checksum database.
 		See https://go.dev/ref/mod#private-modules.
-	GOPROXY
+	BOLERO_PROXY
 		URL of Go module proxy. See https://go.dev/ref/mod#environment-variables
 		and https://go.dev/ref/mod#module-proxy for details.
-	GOROOT
+	BOLERO_ROOT
 		The root of the go tree.
-	GOSUMDB
+	BOLERO_SUMDB
 		The name of checksum database to use and optionally its public key and
 		URL. See https://go.dev/ref/mod#authenticating.
-	GOTMPDIR
-		Temporary directory used by the go command and testing package.
+	BOLERO_TMPDIR
+		Temporary directory used by the bolero command and testing package.
 		Overrides the platform-specific temporary directory such as "/tmp".
-		The go command and testing package will write temporary source files,
+		The bolero command and testing package will write temporary source files,
 		packages, and binaries here.
-	GOTOOLCHAIN
-		Controls which Go toolchain is used. See https://go.dev/doc/toolchain.
-	GOVCS
+	BOLERO_TOOLCHAIN
+		Controls which Bolero toolchain is used. See https://go.dev/doc/toolchain.
+	BOLERO_VCS
 		Lists version control commands that may be used with matching servers.
-		See 'go help vcs'.
-	GOWORK
+		See 'bolero help vcs'.
+	BOLERO_WORK
 		In module aware mode, use the given go.work file as a workspace file.
-		By default or when GOWORK is "auto", the go command searches for a
+		By default or when BOLERO_WORK is "auto", the bolero command searches for a
 		file named go.work in the current directory and then containing directories
 		until one is found. If a valid go.work file is found, the modules
-		specified will collectively be used as the main modules. If GOWORK
+		specified will collectively be used as the main modules. If BOLERO_WORK
 		is "off", or a go.work file is not found in "auto" mode, workspace
 		mode is disabled.
 
@@ -690,9 +690,9 @@ Architecture-specific environment variables:
 	GOARM
 		For GOARCH=arm, the ARM architecture for which to compile.
 		Valid values are 5, 6, 7.
-		When the Go tools are built on an arm system,
+		When the Bolero tools are built on an arm system,
 		the default value is set based on what the build system supports.
-		When the Go tools are not built on an arm system
+		When the Bolero tools are not built on an arm system
 		(that is, when building a cross-compiler),
 		the default value is 7.
 		The value can be followed by an option specifying how to implement floating point instructions.
@@ -726,7 +726,7 @@ Environment variables for use with code coverage:
 
 	GOCOVERDIR
 		Directory into which to write code coverage data files
-		generated by running a "go build -cover" binary.
+		generated by running a "bolero build -cover" binary.
 
 Special-purpose environment variables:
 
@@ -736,9 +736,9 @@ Special-purpose environment variables:
 	GOEXPERIMENT
 		Comma-separated list of toolchain experiments to enable or disable.
 		The list of available experiments may change arbitrarily over time.
-		See GOROOT/src/internal/goexperiment/flags.go for currently valid values.
+		See BOLERO_ROOT/src/internal/goexperiment/flags.go for currently valid values.
 		Warning: This variable is provided for the development and testing
-		of the Go toolchain itself. Use beyond that purpose is unsupported.
+		of the Bolero toolchain itself. Use beyond that purpose is unsupported.
 	GOFIPS140
 		The FIPS-140 cryptography mode to use when building binaries.
 		The default is GOFIPS140=off, which makes no FIPS-140 changes at all.
@@ -752,34 +752,34 @@ Special-purpose environment variables:
 	GIT_ALLOW_PROTOCOL
 		Defined by Git. A colon-separated list of schemes that are allowed
 		to be used with git fetch/clone. If set, any scheme not explicitly
-		mentioned will be considered insecure by 'go get'.
+		mentioned will be considered insecure by 'bolero get'.
 		Because the variable is defined by Git, the default value cannot
-		be set using 'go env -w'.
+		be set using 'bolero env -w'.
 
-Additional information available from 'go env' but not read from the environment:
+Additional information available from 'bolero env' but not read from the environment:
 
 	GOEXE
 		The executable file name suffix (".exe" on Windows, "" on other systems).
 	GOGCCFLAGS
 		A space-separated list of arguments supplied to the CC command.
 	GOHOSTARCH
-		The architecture (GOARCH) of the Go toolchain binaries.
+		The architecture (GOARCH) of the Bolero toolchain binaries.
 	GOHOSTOS
-		The operating system (GOOS) of the Go toolchain binaries.
-	GOMOD
+		The operating system (GOOS) of the Bolero toolchain binaries.
+	BOLERO_MOD
 		The absolute path to the go.mod of the main module.
-		If module-aware mode is enabled, but there is no go.mod, GOMOD will be
+		If module-aware mode is enabled, but there is no go.mod, BOLERO_MOD will be
 		os.DevNull ("/dev/null" on Unix-like systems, "NUL" on Windows).
-		If module-aware mode is disabled, GOMOD will be the empty string.
-	GOTELEMETRY
-		The current Go telemetry mode ("off", "local", or "on").
-		See "go help telemetry" for more information.
-	GOTELEMETRYDIR
-		The directory Go telemetry data is written is written to.
-	GOTOOLDIR
+		If module-aware mode is disabled, BOLERO_MOD will be the empty string.
+	BOLERO_TELEMETRY
+		The current Bolero telemetry mode ("off", "local", or "on").
+		See "bolero help telemetry" for more information.
+	BOLERO_TELEMETRYDIR
+		The directory Bolero telemetry data is written is written to.
+	BOLERO_TOOLDIR
 		The directory where the go tools (compile, cover, doc, etc...) are installed.
-	GOVERSION
-		The version of the installed Go tree, as reported by runtime.Version.
+	BOLERO_VERSION
+		The version of the installed Bolero tree, as reported by runtime.Version.
 	`,
 }
 
@@ -787,12 +787,12 @@ var HelpFileType = &base.Command{
 	UsageLine: "filetype",
 	Short:     "file types",
 	Long: `
-The go command examines the contents of a restricted set of files
+The bolero command examines the contents of a restricted set of files
 in each directory. It identifies which files to examine based on
 the extension of the file name. These extensions are:
 
 	.go
-		Go source files.
+		Bolero source files.
 	.c, .h
 		C source files.
 		If the package uses cgo or SWIG, these will be compiled with the
@@ -808,14 +808,14 @@ the extension of the file name. These extensions are:
 		Assembler source files.
 		If the package uses cgo or SWIG, these will be assembled with the
 		OS-native assembler (typically gcc (sic)); otherwise they
-		will be assembled with the Go assembler.
+		will be assembled with the Bolero assembler.
 	.swig, .swigcxx
 		SWIG definition files.
 	.syso
 		System object files.
 
 Files of each of these types except .syso may contain build
-constraints, but the go command stops scanning for build constraints
+constraints, but the bolero command stops scanning for build constraints
 at the first item in the file that is not a blank line or //-style
 line comment. See the go/build package documentation for
 more details.
@@ -826,7 +826,7 @@ var HelpBuildmode = &base.Command{
 	UsageLine: "buildmode",
 	Short:     "build modes",
 	Long: `
-The 'go build' and 'go install' commands take a -buildmode argument which
+The 'bolero build' and 'bolero install' commands take a -buildmode argument which
 indicates which kind of object file is to be built. Currently supported values
 are:
 
@@ -870,9 +870,9 @@ are:
 
 	-buildmode=plugin
 		Build the listed main packages, plus all packages that they
-		import, into a Go plugin. Packages not named main are ignored.
+		import, into a Bolero plugin. Packages not named main are ignored.
 
-On AIX, when linking a C program that uses a Go archive built with
+On AIX, when linking a C program that uses a Bolero archive built with
 -buildmode=c-archive, you must pass -Wl,-bnoobjreorder to the C compiler.
 `,
 }
@@ -881,53 +881,53 @@ var HelpCache = &base.Command{
 	UsageLine: "cache",
 	Short:     "build and test caching",
 	Long: `
-The go command caches build outputs for reuse in future builds.
+The bolero command caches build outputs for reuse in future builds.
 The default location for cache data is a subdirectory named go-build
 in the standard user cache directory for the current operating system.
-The cache is safe for concurrent invocations of the go command.
-Setting the GOCACHE environment variable overrides this default,
-and running 'go env GOCACHE' prints the current cache directory.
+The cache is safe for concurrent invocations of the bolero command.
+Setting the BOLERO_CACHE environment variable overrides this default,
+and running 'bolero env BOLERO_CACHE' prints the current cache directory.
 
-The go command periodically deletes cached data that has not been
-used recently. Running 'go clean -cache' deletes all cached data.
+The bolero command periodically deletes cached data that has not been
+used recently. Running 'bolero clean -cache' deletes all cached data.
 
-The build cache correctly accounts for changes to Go source files,
+The build cache correctly accounts for changes to Bolero source files,
 compilers, compiler options, and so on: cleaning the cache explicitly
 should not be necessary in typical use. However, the build cache
 does not detect changes to C libraries imported with cgo.
 If you have made changes to the C libraries on your system, you
 will need to clean the cache explicitly or else use the -a build flag
-(see 'go help build') to force rebuilding of packages that
+(see 'bolero help build') to force rebuilding of packages that
 depend on the updated C libraries.
 
-The go command also caches successful package test results.
-See 'go help test' for details. Running 'go clean -testcache' removes
+The bolero command also caches successful package test results.
+See 'bolero help test' for details. Running 'bolero clean -testcache' removes
 all cached test results (but not cached build results).
 
-The go command also caches values used in fuzzing with 'go test -fuzz',
+The bolero command also caches values used in fuzzing with 'bolero test -fuzz',
 specifically, values that expanded code coverage when passed to a
 fuzz function. These values are not used for regular building and
 testing, but they're stored in a subdirectory of the build cache.
-Running 'go clean -fuzzcache' removes all cached fuzzing values.
+Running 'bolero clean -fuzzcache' removes all cached fuzzing values.
 This may make fuzzing less effective, temporarily.
 
 The GODEBUG environment variable can enable printing of debugging
 information about the state of the cache:
 
-GODEBUG=gocacheverify=1 causes the go command to bypass the
+GODEBUG=gocacheverify=1 causes the bolero command to bypass the
 use of any cache entries and instead rebuild everything and check
 that the results match existing cache entries.
 
-GODEBUG=gocachehash=1 causes the go command to print the inputs
+GODEBUG=gocachehash=1 causes the bolero command to print the inputs
 for all of the content hashes it uses to construct cache lookup keys.
 The output is voluminous but can be useful for debugging the cache.
 
-GODEBUG=gocachetest=1 causes the go command to print details of its
+GODEBUG=gocachetest=1 causes the bolero command to print details of its
 decisions about whether to reuse a cached test result.
 
-The GOCACHEPROG environment variable can be used to provide an
+The BOLERO_CACHEPROG environment variable can be used to provide an
 externally managed build cache. For details see:
-"go doc cmd/go/internal/cacheprog".
+"bolero doc cmd/go/internal/cacheprog".
 `,
 }
 
@@ -944,9 +944,9 @@ line comment that begins
 Build constraints can also be used to downgrade the language version
 used to compile a file.
 
-Constraints may appear in any kind of source file (not just Go), but
+Constraints may appear in any kind of source file (not just Bolero), but
 they must appear near the top of the file, preceded
-only by blank lines and other comments. These rules mean that in Go
+only by blank lines and other comments. These rules mean that in Bolero
 files a build constraint must appear before the package clause.
 
 To distinguish build constraints from package documentation,
@@ -954,7 +954,7 @@ a build constraint should be followed by a blank line.
 
 A build constraint comment is evaluated as an expression containing
 build tags combined by ||, &&, and ! operators and parentheses.
-Operators have the same meaning as in Go.
+Operators have the same meaning as in Bolero.
 
 For example, the following build constraint constrains a file to
 build when the "linux" and "386" constraints are satisfied, or when
@@ -975,10 +975,10 @@ During a particular build, the following build tags are satisfied:
 	- "unix", if GOOS is a Unix or Unix-like system.
 	- the compiler being used, either "gc" or "gccgo"
 	- "cgo", if the cgo command is supported (see CGO_ENABLED in
-	  'go help environment').
-	- a term for each Go major release, through the current version:
+	  'bolero help environment').
+	- a term for each Bolero major release, through the current version:
 	  "go1.1" from Go version 1.1 onward, "go1.12" from Go 1.12, and so on.
-	- any additional tags given by the -tags flag (see 'go help build').
+	- any additional tags given by the -tags flag (see 'bolero help build').
 
 There are no separate build tags for beta or minor releases.
 
@@ -1067,20 +1067,20 @@ cgo (use the "cgo" build constraint) or unsafe. For example:
         //go:build purego
 
 Go versions 1.16 and earlier used a different syntax for build constraints,
-with a "// +build" prefix. The gofmt command will add an equivalent //go:build
+with a "// +build" prefix. The bolerofmt command will add an equivalent //go:build
 constraint when encountering the older syntax.
 
 In modules with a Go version of 1.21 or later, if a file's build constraint
-has a term for a Go major release, the language version used when compiling
+has a term for a Bolero major release, the language version used when compiling
 the file will be the minimum version implied by the build constraint.
 `,
 }
 
 var HelpGoAuth = &base.Command{
 	UsageLine: "goauth",
-	Short:     "GOAUTH environment variable",
+	Short:     "BOLERO_AUTH environment variable",
 	Long: `
-GOAUTH is a semicolon-separated list of authentication commands for go-import and
+BOLERO_AUTH is a semicolon-separated list of authentication commands for go-import and
 HTTPS module mirror interactions. The default is netrc.
 
 The supported authentication commands are:
@@ -1091,7 +1091,7 @@ netrc
 	Uses credentials from NETRC or the .netrc file in your home directory.
 git dir
 	Runs 'git credential fill' in dir and uses its credentials. The
-	go command will run 'git credential approve/reject' to update
+	bolero command will run 'git credential approve/reject' to update
 	the credential helper's cache.
 command
 	Executes the given command (a space-separated argument list) and attaches
@@ -1113,7 +1113,7 @@ command
 
 		Example: Data
 
-	If the server responds with any 4xx code, the go command will write the
+	If the server responds with any 4xx code, the bolero command will write the
 	following to the program's stdin:
 		Response      = StatusLine { HeaderLine } BlankLine .
 		StatusLine    = Protocol Space Status '\n' .
@@ -1131,13 +1131,13 @@ command
 
 	Note: it is safe to use net/http.ReadResponse to parse this input.
 
-Before the first HTTPS fetch, the go command will invoke each GOAUTH
+Before the first HTTPS fetch, the bolero command will invoke each BOLERO_AUTH
 command in the list with no additional arguments and no input.
-If the server responds with any 4xx code, the go command will invoke the
-GOAUTH commands again with the URL as an additional command-line argument
+If the server responds with any 4xx code, the bolero command will invoke the
+BOLERO_AUTH commands again with the URL as an additional command-line argument
 and the HTTP Response to the program's stdin.
 If the server responds with an error again, the fetch fails: a URL-specific
-GOAUTH will only be attempted once per fetch.
+BOLERO_AUTH will only be attempted once per fetch.
 `,
 }
 
@@ -1145,7 +1145,7 @@ var HelpBuildJSON = &base.Command{
 	UsageLine: "buildjson",
 	Short:     "build -json encoding",
 	Long: `
-The 'go build', 'go install', and 'go test' commands take a -json flag that
+The 'bolero build', 'bolero install', and 'bolero test' commands take a -json flag that
 reports build output and failures as structured JSON output on standard
 output.
 
@@ -1159,8 +1159,8 @@ corresponding to the Go struct:
 	}
 
 The ImportPath field gives the package ID of the package being built.
-This matches the Package.ImportPath field of go list -json and the
-TestEvent.FailedBuild field of go test -json. Note that it does not
+This matches the Package.ImportPath field of bolero list -json and the
+TestEvent.FailedBuild field of bolero test -json. Note that it does not
 match TestEvent.Package.
 
 The Action field is one of the following:
@@ -1173,13 +1173,13 @@ the build's output. The concatenation of the Output fields of all output
 events is the exact output of the build. A single event may contain one
 or more lines of output and there may be more than one output event for
 a given ImportPath. This matches the definition of the TestEvent.Output
-field produced by go test -json.
+field produced by bolero test -json.
 
-For go test -json, this struct is designed so that parsers can distinguish
+For bolero test -json, this struct is designed so that parsers can distinguish
 interleaved TestEvents and BuildEvents by inspecting the Action field.
 Furthermore, as with TestEvent, parsers can simply concatenate the Output
 fields of all events to reconstruct the text format output, as it would
-have appeared from go build without the -json flag.
+have appeared from bolero build without the -json flag.
 
 Note that there may also be non-JSON error text on standard error, even
 with the -json flag. Typically, this indicates an early, serious error.

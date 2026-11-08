@@ -4,13 +4,13 @@
 # See go.dev/issue/70478.
 
 # Build from the module root: the resolved path should include the package dir.
-! go build ./sub
+! bolero build ./sub
 stderr 'sub[/\\]README\.md:1: '
 
 # Build from a sibling directory (still inside the module): same resolved path.
 mkdir other
 cd other
-! go build ../sub
+! bolero build ../sub
 stderr 'sub[/\\]README\.md:1: '
 cd ..
 
@@ -18,7 +18,7 @@ cd ..
 # that directory (which would not be the case under the pre-#70478 behavior,
 # where the bare README.md was reported regardless of the build CWD).
 cd sub
-! go build .
+! bolero build .
 stderr '\.[/\\]README\.md:1: '
 
 -- go.mod --

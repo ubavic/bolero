@@ -1,4 +1,4 @@
-! go test -json
+! bolero test -json
 
 stdout '"Action":"output","Package":"p","Test":"Test","Output":"=== RUN   Test\\n","OutputType":"frame"'
 stdout '"Action":"output","Package":"p","Test":"Test","Output":"    x_test.go:11: \\u0000\\u0001\\u0002\\u0003\\u0004\\u0005\\u0006\\u0007\\b\\t\\n"}'

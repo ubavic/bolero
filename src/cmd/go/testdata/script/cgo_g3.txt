@@ -2,7 +2,7 @@
 
 # Test that -g3 works with cgo.
 env CGO_CFLAGS=-g3
-go build
+bolero build
 
 -- go.mod --
 module cgog3

@@ -44,11 +44,11 @@ func ParseGoDebug(text string) (key, value string, err error) {
 
 func defaultGODEBUGGoVersion(ld *modload.Loader, p *Package) string {
 	if !ld.Enabled() {
-		// GOPATH mode. Use Go 1.20.
+		// BOLERO_PATH mode. Use Go 1.20.
 		return "1.20"
 	}
 	if ld.RootMode == modload.NoRoot && p.Module != nil {
-		// This is go install pkg@version or go run pkg@version.
+		// This is bolero install pkg@version or bolero run pkg@version.
 		// Use the Go version from the package.
 		// If there isn't one, then assume Go 1.20, the last
 		// version before GODEBUGs were introduced (#56986).

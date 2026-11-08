@@ -2921,7 +2921,7 @@ func (pw *pkgWriter) collectDecls(noders []*noder) {
 				directive = "go:linknamestd"
 			}
 			if !file.importedUnsafe {
-				pw.errorf(l.pos, "//%s only allowed in Go files that import \"unsafe\"", directive)
+				pw.errorf(l.pos, "//%s only allowed in files that import \"unsafe\"", directive)
 				continue
 			}
 			if strings.Contains(l.remote, "[") && strings.Contains(l.remote, "]") {

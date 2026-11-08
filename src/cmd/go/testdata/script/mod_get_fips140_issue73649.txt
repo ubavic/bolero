@@ -1,8 +1,8 @@
 [GOEXPERIMENT:boringcrypto] skip
 
 env GOFIPS140=v1.0.0
-env GOCACHE=$WORK/cache
-go get example.com/importcrypto
+env BOLERO_CACHE=$WORK/cache
+bolero get example.com/importcrypto
 
 -- go.mod --
 module m

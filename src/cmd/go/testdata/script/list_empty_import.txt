@@ -1,11 +1,11 @@
-! go list a.go
+! bolero list a.go
 ! stdout .
 stderr 'invalid import path'
 ! stderr panic
 
-! go list ''
+! bolero list ''
 stderr 'invalid package'
-! go list -m ''
+! bolero list -m ''
 stderr 'invalid package'
 
 -- a.go --

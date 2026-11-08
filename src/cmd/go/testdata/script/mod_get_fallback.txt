@@ -1,9 +1,9 @@
-env GOSUMDB=off
+env BOLERO_SUMDB=off
 
-env LOCALMODPROXY=$GOPROXY
-env GOPROXY=$LOCALMODPROXY,direct
+env LOCALMODPROXY=$BOLERO_PROXY
+env BOLERO_PROXY=$LOCALMODPROXY,direct
 
-go get -x -v vcs-test.golang.org/git/hello.git
+bolero get -x -v vcs-test.golang.org/git/hello.git
 stderr '# get '$LOCALMODPROXY'/vcs-test.golang.org/git/hello.git/@v/list'
 ! stderr '# get https://vcs-test.golang.org'
 

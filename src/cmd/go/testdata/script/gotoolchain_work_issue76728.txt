@@ -1,11 +1,11 @@
-# #76728: with GO111MODULE=auto, we didn't switch toolchains properly
+# #76728: with BOLERO_MODULE=auto, we didn't switch toolchains properly
 # in a workspace.
 
-env GO111MODULE=auto
+env BOLERO_MODULE=auto
 env TESTGO_VERSION=go1.23.0
 env TESTGO_VERSION_SWITCH=switch
 
-go version
+bolero version
 ! stdout 1\.23\.0
 stdout 1\.24\.0
 

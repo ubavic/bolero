@@ -38,11 +38,11 @@ func useSumDB(mod module.Version) bool {
 	if mod.Path == "golang.org/toolchain" {
 		must := true
 		// Toolchain downloads must be verified against the checksum database,
-		// even if GOSUMDB=off or GONOSUMDB matches the pattern.
-		// If GOSUMDB=off, then the eventual lookup will fail
+		// even if BOLERO_SUMDB=off or BOLERO_NOSUMDB matches the pattern.
+		// If BOLERO_SUMDB=off, then the eventual lookup will fail
 		// with a good error message.
 
-		// Exception #1: using GOPROXY=file:// to test a distpack.
+		// Exception #1: using BOLERO_PROXY=file:// to test a distpack.
 		if strings.HasPrefix(cfg.GOPROXY, "file://") && !strings.ContainsAny(cfg.GOPROXY, ",|") {
 			must = false
 		}
@@ -52,7 +52,7 @@ func useSumDB(mod module.Version) bool {
 			must = false
 		}
 
-		// Another potential exception would be GOPROXY=direct,
+		// Another potential exception would be BOLERO_PROXY=direct,
 		// but that would make toolchain downloads only as secure
 		// as HTTPS, and in particular they'd be susceptible to MITM
 		// attacks on systems with less-than-trustworthy root certificates.
@@ -106,7 +106,7 @@ var (
 )
 
 func dbDial() (dbName string, dbs []*dbClient, err error) {
-	// $GOSUMDB can be "key" or "key url",
+	// $BOLERO_SUMDB can be "key" or "key url",
 	// and the key can be a full verifier key
 	// or a host on our list of known keys.
 
@@ -120,15 +120,15 @@ func dbDial() (dbName string, dbs []*dbClient, err error) {
 	}
 
 	if gosumdb == "off" {
-		return "", nil, fmt.Errorf("checksum database disabled by GOSUMDB=off")
+		return "", nil, fmt.Errorf("checksum database disabled by BOLERO_SUMDB=off")
 	}
 
 	fields := strings.Fields(gosumdb)
 	if len(fields) == 0 {
-		return "", nil, fmt.Errorf("missing GOSUMDB")
+		return "", nil, fmt.Errorf("missing BOLERO_SUMDB")
 	}
 	if len(fields) > 2 {
-		return "", nil, fmt.Errorf("invalid GOSUMDB: too many fields")
+		return "", nil, fmt.Errorf("invalid BOLERO_SUMDB: too many fields")
 	}
 	keys, ok := knownGOSUMDB[fields[0]]
 	if !ok {
@@ -136,7 +136,7 @@ func dbDial() (dbName string, dbs []*dbClient, err error) {
 	}
 	vkey, err := note.NewVerifier(keys[len(keys)-1])
 	if err != nil {
-		return "", nil, fmt.Errorf("invalid GOSUMDB: %v", err)
+		return "", nil, fmt.Errorf("invalid BOLERO_SUMDB: %v", err)
 	}
 	name := vkey.Name()
 
@@ -149,11 +149,11 @@ func dbDial() (dbName string, dbs []*dbClient, err error) {
 	// Determine how to get to database.
 	var base *url.URL
 	if len(fields) >= 2 {
-		// Use explicit alternate URL listed in $GOSUMDB,
+		// Use explicit alternate URL listed in $BOLERO_SUMDB,
 		// bypassing both the default URL derivation and any proxies.
 		u, err := url.Parse(fields[1])
 		if err != nil {
-			return "", nil, fmt.Errorf("invalid GOSUMDB URL: %v", err)
+			return "", nil, fmt.Errorf("invalid BOLERO_SUMDB URL: %v", err)
 		}
 		base = u
 	}
@@ -170,14 +170,14 @@ func dbDial() (dbName string, dbs []*dbClient, err error) {
 // so they can potentially refresh stale cached /lookup/ responses that do not
 // include all the signatures. This avoids duplicative HTTP calls to SumDB.
 //
-// TODO: GOSUMDB env variable currently does not support specifying multiple
+// TODO: BOLERO_SUMDB env variable currently does not support specifying multiple
 // keys. Adding support for this seems reasonable.
 func newDBClients(shared *dbBase, keys []string) ([]*dbClient, error) {
 	clients := make([]*dbClient, len(keys))
 	for i, k := range keys {
 		v, err := note.NewVerifier(k)
 		if err != nil {
-			return nil, fmt.Errorf("invalid GOSUMDB: %v", err)
+			return nil, fmt.Errorf("invalid BOLERO_SUMDB: %v", err)
 		}
 		c := &dbClient{
 			dbBase:      shared,
@@ -302,14 +302,14 @@ func (c *dbBase) initBase() {
 }
 
 // ReadConfig reads the key from c.key
-// and otherwise reads the config (a latest tree head) from GOPATH/pkg/sumdb/<file>.
+// and otherwise reads the config (a latest tree head) from BOLERO_PATH/pkg/sumdb/<file>.
 func (c *dbClient) ReadConfig(file string) (data []byte, err error) {
 	if file == "key" {
 		return []byte(c.key), nil
 	}
 
 	if cfg.SumdbDir == "" {
-		return nil, fmt.Errorf("could not locate sumdb file: missing $GOPATH: %s",
+		return nil, fmt.Errorf("could not locate sumdb file: missing $BOLERO_PATH: %s",
 			cfg.GoPathError)
 	}
 	targ := filepath.Join(cfg.SumdbDir, file)
@@ -343,7 +343,7 @@ func (c *dbClient) WriteConfig(file string, old, new []byte) error {
 		return nil
 	}
 	if cfg.SumdbDir == "" {
-		return fmt.Errorf("could not locate sumdb file: missing $GOPATH: %s",
+		return fmt.Errorf("could not locate sumdb file: missing $BOLERO_PATH: %s",
 			cfg.GoPathError)
 	}
 	targ := filepath.Join(cfg.SumdbDir, file)
@@ -373,8 +373,8 @@ func (c *dbClient) WriteConfig(file string, old, new []byte) error {
 }
 
 // ReadCache reads cached lookups or tiles from
-// GOPATH/pkg/mod/cache/download/sumdb,
-// which will be deleted by "go clean -modcache".
+// BOLERO_PATH/pkg/mod/cache/download/sumdb,
+// which will be deleted by "bolero clean -modcache".
 func (c *dbClient) ReadCache(file string) ([]byte, error) {
 	targ := filepath.Join(cfg.GOMODCACHE, "cache/download/sumdb", file)
 	// A newer key fetched a fresh response into remoteCache.

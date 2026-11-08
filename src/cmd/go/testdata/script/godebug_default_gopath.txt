@@ -1,6 +1,6 @@
-env GO111MODULE=off
+env BOLERO_MODULE=off
 
-go list -f '{{.DefaultGODEBUG}}'
+bolero list -f '{{.DefaultGODEBUG}}'
 ! stdout netedns0
 
 -- foo.go --

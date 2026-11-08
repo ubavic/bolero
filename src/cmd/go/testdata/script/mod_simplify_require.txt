@@ -2,12 +2,12 @@
 # consolidated.  Even those with comments.
 
 cp go.mod.127 go.mod
-go mod tidy
+bolero mod tidy
 cmp go.mod go.mod.127tidy
 
 # If go.mod has go 1.26, blocks with comments should be preserved.
 cp go.mod.126 go.mod
-go mod tidy
+bolero mod tidy
 cmp go.mod go.mod.126tidy
 
 -- go.mod.127 --

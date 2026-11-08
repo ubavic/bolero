@@ -3,20 +3,20 @@ env TESTGO_VERSION_SWITCH=switch
 
 # Control case: get module@version should switch toolchain versions.
 cp go.mod.orig go.mod
-go get example.com/increasegoreq@v0.0.2
-stderr 'go: module example.com/increasegoreq@v0.0.2 requires go >= 1.23; switching to go1.23.9'
+bolero get example.com/increasegoreq@v0.0.2
+stderr 'bolero: module example.com/increasegoreq@v0.0.2 requires go >= 1.23; switching to go1.23.9'
 cmp go.mod go.mod.want
 
 # #79917: get ./... should also switch toolchain versions.
 cp go.mod.orig go.mod
-go get -u ./...
-stderr 'go: module example.com/increasegoreq@v0.0.2 requires go >= 1.23; switching to go1.23.9'
+bolero get -u ./...
+stderr 'bolero: module example.com/increasegoreq@v0.0.2 requires go >= 1.23; switching to go1.23.9'
 cmp go.mod go.mod.want
 
-# go get -u without arguments (default to .) should also switch toolchains
+# bolero get -u without arguments (default to .) should also switch toolchains
 cp go.mod.orig go.mod
-go get -u
-stderr 'go: module example.com/increasegoreq@v0.0.2 requires go >= 1.23; switching to go1.23.9'
+bolero get -u
+stderr 'bolero: module example.com/increasegoreq@v0.0.2 requires go >= 1.23; switching to go1.23.9'
 cmp go.mod go.mod.want
 
 -- go.mod.orig --

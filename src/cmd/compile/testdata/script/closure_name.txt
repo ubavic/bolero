@@ -1,6 +1,6 @@
 # Test closure naming with inlining.
 
-go build -gcflags=-S -o x.exe x.go
+bolero build -gcflags=-S -o x.exe x.go
 # original closure name should appear
 stderr 'adder\.func1'
 # inlining should not cause the closure to have longer names
@@ -17,7 +17,7 @@ stderr 'ranger\.func1'
 stderr 'ranger-range1'
 stderr 'ranger\.func2'
 
-go tool nm x.exe
+bolero tool nm x.exe
 # same applies to the nm output
 stdout 'adder\.func1'
 ! stdout 'F1\.adder\.func1'
